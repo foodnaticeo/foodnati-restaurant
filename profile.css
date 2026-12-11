@@ -1,0 +1,280 @@
+
+#fnProfilePage .fn-profile-heading {
+  font-family: 'Poppins', sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+  color: #17243b;
+  text-align: left;
+  margin: 0 0 20px;
+}
+
+#fnProfilePage .fn-restaurant-profile {
+  background: #ffffff;
+  border: 1px solid #e9edf2;
+  border-radius: 18px;
+  padding: 22px;
+  max-width: 760px;
+  font-family: 'Poppins', sans-serif;
+}
+
+#fnProfilePage .fn-profile-top {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid #edf0f3;
+}
+
+#fnProfilePage .fn-profile-avatar {
+  width: 58px;
+  height: 58px;
+  border-radius: 16px;
+  background: #eaf4ff;
+  color: #0077cc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 25px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+#fnProfilePage .fn-profile-identity {
+  min-width: 0;
+}
+
+#fnProfilePage .fn-profile-identity h3 {
+  font-size: 19px;
+  font-weight: 650;
+  color: #17243b;
+  margin: 0 0 5px;
+  overflow-wrap: anywhere;
+}
+
+#fnProfilePage .fn-profile-identity span {
+  font-size: 12px;
+  color: #7b8794;
+}
+
+#fnProfilePage .fn-profile-details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px 20px;
+  padding-top: 22px;
+}
+
+#fnProfilePage .fn-profile-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+#fnProfilePage .fn-profile-field span {
+  font-size: 12px;
+  font-weight: 500;
+  color: #85909f;
+}
+
+#fnProfilePage .fn-profile-field strong {
+  font-size: 14px;
+  font-weight: 600;
+  color: #263447;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  #fnProfilePage .fn-restaurant-profile {
+    padding: 18px;
+    border-radius: 15px;
+  }
+
+  #fnProfilePage .fn-profile-details {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  #fnProfilePage .fn-profile-avatar {
+    width: 50px;
+    height: 50px;
+  }
+
+  #fnProfilePage .fn-profile-identity h3 {
+    font-size: 17px;
+  }
+}
+
+/* ======================================
+   FOODNATI PROFILE MENU
+   FONT AWESOME ICONS
+   NORMAL FONT WEIGHT
+====================================== */
+
+#fnProfilePage .fn-profile-menu-list {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  gap: 10px;
+  margin-top: 16px;
+  box-sizing: border-box;
+  font-family: 'Poppins', sans-serif;
+}
+
+/* MENU ROW */
+
+#fnProfilePage .fn-profile-menu-list .fn-earnings-menu {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  width: 100%;
+  min-height: 56px;
+  box-sizing: border-box;
+
+  margin: 0;
+  padding: 16px 20px;
+
+  background: #f5f7fa;
+  border: 1px solid #edf0f4;
+  border-radius: 14px;
+
+  color: #263447;
+  font-size: 14px;
+  font-weight: 400;
+
+  cursor: pointer;
+  user-select: none;
+
+  transition: background 0.2s ease;
+}
+
+/* HOVER */
+
+#fnProfilePage .fn-profile-menu-list .fn-earnings-menu:hover {
+  background: #edf2f8;
+}
+
+/* LEFT ICON + TEXT */
+
+#fnProfilePage .fn-menu-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+/* FONT AWESOME LEFT ICON */
+
+#fnProfilePage .fn-menu-left > i {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 20px;
+  min-width: 20px;
+
+  font-size: 16px;
+  color: #60758a;
+}
+
+/* MENU TEXT - NOT BOLD */
+
+#fnProfilePage .fn-menu-left > span {
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.5;
+  color: #263447;
+}
+
+/* RIGHT ARROW ICON */
+
+#fnProfilePage .fn-profile-menu-list .fn-earnings-arrow {
+  font-size: 12px;
+  color: #8793a1;
+  margin-left: 12px;
+  flex-shrink: 0;
+}
+
+/* KEYBOARD FOCUS */
+
+#fnProfilePage .fn-earnings-menu:focus-visible {
+  outline: 2px solid #3583db;
+  outline-offset: 2px;
+}
+
+/* TABLET */
+
+@media (max-width: 900px) {
+
+  #fnProfilePage .fn-profile-menu-list {
+    gap: 9px;
+  }
+
+  #fnProfilePage .fn-profile-menu-list .fn-earnings-menu {
+    padding: 15px 18px;
+  }
+
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+
+  #fnProfilePage .fn-profile-menu-list {
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  #fnProfilePage .fn-profile-menu-list .fn-earnings-menu {
+    min-height: 52px;
+    padding: 14px 16px;
+    border-radius: 12px;
+  }
+
+  #fnProfilePage .fn-menu-left {
+    gap: 12px;
+  }
+
+  #fnProfilePage .fn-menu-left > i {
+    font-size: 15px;
+  }
+
+  #fnProfilePage .fn-menu-left > span {
+    font-size: 13px;
+    font-weight: 400;
+  }
+
+  #fnProfilePage .fn-profile-menu-list .fn-earnings-arrow {
+    font-size: 11px;
+  }
+
+}
+
+/* PROFILE LOGOUT */
+
+#fnProfilePage .fn-profile-logout {
+  width: 100%;
+  margin-top: 25px;
+  padding: 12px 0;
+  text-align: center;
+
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  color: #e53935;
+
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  user-select: none;
+}
+
+#fnProfilePage .fn-profile-logout:hover {
+  color: #c62828;
+}
+
+#fnProfilePage .fn-profile-logout:focus-visible {
+  outline: 2px solid #e53935;
+  outline-offset: 2px;
+}

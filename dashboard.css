@@ -1,0 +1,306 @@
+.fn-dashboard {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: none;
+  flex-direction: column;
+  background: #fff;
+  font-family: Poppins, sans-serif;
+}
+
+.fn-dashboard.show {
+  display: flex;
+}
+
+/* NAVBAR */
+.fn-dashboard-navbar {
+  width: 100%;
+  min-height: calc(65px + env(safe-area-inset-top, 0px));
+  padding:
+    calc(15px + env(safe-area-inset-top, 0px))
+    18px
+    15px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #fff;
+  border-bottom: 1px solid #eee;
+}
+
+/* RESTAURANT NAME */
+#fnDashboardRestaurantName {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  color: #17243B;
+  font-family: Fredoka, Poppins, sans-serif;
+  font-size: 21px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* RIGHT SIDE ACTIONS */
+.fn-navbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  flex-shrink: 0;
+}
+
+/* STORE TOGGLE */
+.fn-store-toggle {
+  width: 49px;
+  height: 28px;
+  padding: 3px;
+  border: none;
+  border-radius: 30px;
+  background: #a1a1aa;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  transition: background .2s ease;
+}
+
+.fn-store-toggle.is-open {
+  background: #16a34a;
+}
+
+.fn-store-toggle-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform .2s ease;
+}
+
+.fn-store-toggle.is-open .fn-store-toggle-thumb {
+  transform: translateX(21px);
+}
+
+/* SOS ICON */
+.fn-navbar-sos {
+  width: 35px;
+  height: 35px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: #fff1f2;
+  color: #e11d48;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.fn-navbar-sos:active {
+  transform: scale(.95);
+}
+
+/* DASHBOARD BODY */
+.fn-dashboard-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  background: #fff;
+}
+
+@media (max-width: 360px) {
+  #fnDashboardRestaurantName {
+    font-size: 18px;
+  }
+
+  .fn-navbar-actions {
+    gap: 10px;
+  }
+}.fn-store-control {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.fn-store-status-text {
+  font-family: Poppins, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  color: #777;
+  line-height: 1;
+}
+
+.fn-store-status-text.is-open {
+  color: #16a34a;
+}
+/* ==========================================
+   FOODNATI BOTTOM NAVIGATION
+========================================== */
+
+.fn-bottom-nav {
+  width: 100%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 9px 8px calc(9px + env(safe-area-inset-bottom, 0px));
+  background: #ffffff;
+  border-top: 1px solid #eeeeee;
+  z-index: 10;
+}
+
+.fn-bottom-nav-item {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 5px 8px;
+  cursor: pointer;
+  color: #929292;
+  font-family: Poppins, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fn-bottom-nav-icon {
+  width: 25px;
+  height: 25px;
+  display: block;
+  object-fit: contain;
+}
+
+.fn-bottom-nav-label {
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.fn-bottom-nav-item.active {
+  color: #17243B;
+}
+
+.fn-bottom-nav-item.active .fn-bottom-nav-label {
+  font-weight: 600;
+}
+
+@media (max-width: 360px) {
+  .fn-bottom-nav-icon {
+    width: 23px;
+    height: 23px;
+  }
+
+  .fn-bottom-nav-label {
+    font-size: 10px;
+  }
+}
+/* DASHBOARD CONTENT PAGES */
+
+.fn-dashboard-page {
+  display: none;
+  width: 100%;
+  min-height: 100%;
+  padding: 20px 16px;
+  box-sizing: border-box;
+}
+
+.fn-dashboard-page.active {
+  display: block;
+}
+
+.fn-dashboard-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* ==========================================
+   HOME ORDER FILTERS
+   HORIZONTAL SCROLL - SCROLLBAR HIDDEN
+========================================== */
+
+#fnHomePage {
+  padding: 0;
+  width: 100%;
+  min-width: 0;
+}
+
+.fn-order-filters {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+
+  padding: 15px 14px 12px;
+
+  overflow-x: auto;
+  overflow-y: hidden;
+
+  flex-wrap: nowrap;
+  white-space: nowrap;
+
+  background: #ffffff;
+
+  /* Hide scrollbar - Firefox */
+  scrollbar-width: none;
+
+  /* Hide scrollbar - IE/old Edge */
+  -ms-overflow-style: none;
+
+  /* Smooth horizontal touch scrolling */
+  -webkit-overflow-scrolling: touch;
+
+  overscroll-behavior-x: contain;
+  touch-action: pan-x;
+}
+
+/* Hide scrollbar - Chrome, Safari, Android */
+.fn-order-filters::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.fn-order-filter {
+  flex: 0 0 auto;
+
+  padding: 9px 15px;
+
+  border: 1px solid #e6e6e6;
+  border-radius: 9px;
+
+  background: #ffffff;
+  color: #777777;
+
+  font-family: Poppins, sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+
+  white-space: nowrap;
+  cursor: pointer;
+
+  transition:
+    background .2s ease,
+    color .2s ease,
+    border-color .2s ease;
+}
+
+.fn-order-filter.active {
+  background: #17243B;
+  border-color: #17243B;
+  color: #ffffff;
+}
+
+.fn-order-filter:active {
+  transform: scale(.97);
+}
+
+#fnHomeOrdersContent {
+  padding: 12px 15px;
+}
