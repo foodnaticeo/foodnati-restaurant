@@ -197,6 +197,32 @@
             opacity: .5;
         }
 
+        /* SOUND PLAY BUTTON */
+
+        #fnSettingsPlaySound {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 9px 14px;
+            border: none;
+            border-radius: 8px;
+            background: #eaf3ff;
+            color: #1675dc;
+            font: 500 12px Poppins, Arial, sans-serif;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: transform .15s;
+        }
+
+        #fnSettingsPlaySound:active {
+            transform: scale(.94);
+        }
+
+        #fnSettingsPlaySound i {
+            font-size: 11px;
+        }
+
         #fnSettingsMessage {
             padding: 0 18px;
             font-size: 12px;
@@ -256,6 +282,33 @@
 
             `).join("")}
 
+            <!-- NOTIFICATION SOUND -->
+
+            <div class="fn-setting-row">
+
+                <i class="fa-solid fa-volume-high"></i>
+
+                <div class="fn-setting-text">
+
+                    Notification Sound
+
+                    <small>Test order alert sound</small>
+
+                </div>
+
+                <button
+                    id="fnSettingsPlaySound"
+                    type="button"
+                    aria-label="Play notification sound">
+
+                    <i class="fa-solid fa-play"></i>
+
+                    Play
+
+                </button>
+
+            </div>
+
             <p id="fnSettingsMessage" role="status"></p>
 
         `;
@@ -263,6 +316,15 @@
         document.body.append(page);
 
         page.querySelector("#fnSettingsBack").onclick = close;
+
+        /* PLAY NATIVE SOUND */
+
+        page.querySelector("#fnSettingsPlaySound")
+            .addEventListener("click", () => {
+
+                send("playSound", "sound");
+
+            });
 
         page.addEventListener("click", e => {
 
