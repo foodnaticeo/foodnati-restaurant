@@ -543,6 +543,9 @@
         font-size: 12px;
       }
 
+      #fnProItemsPage .fn-proitems-rupee { font-family: Arial, sans-serif; font-weight: 600; }
+      #fnProItemsPage .fn-proitems-edit-price { font-family: Poppins, sans-serif; font-weight: 600; }
+
       .fn-proitems-input:focus,
       .fn-proitems-textarea:focus {
         border-color: #557ba6;
@@ -870,7 +873,7 @@
           <!-- RESTAURANT PRICE -->
           <div class="fn-proitems-field">
             <label class="fn-proitems-label">
-              Restaurant Price (₹)
+              Restaurant Price (<span class="fn-proitems-rupee">₹</span>)
             </label>
 
             <input
