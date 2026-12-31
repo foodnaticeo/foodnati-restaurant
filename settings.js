@@ -10,7 +10,8 @@
         ["notifications", "Notifications", "fa-solid fa-bell"],
         ["location", "Location Permission", "fa-solid fa-location-dot"],
         ["bluetooth", "Bluetooth", "fa-brands fa-bluetooth-b"],
-        ["bubble", "Floating Bubble", "fa-regular fa-circle-dot"]
+        ["bubble", "Floating Bubble", "fa-regular fa-circle-dot"],
+        ["sound", "Notification Sound", "fa-solid fa-volume-high"]
     ];
 
     const bridge = () => window.FoodnatiNativeSettings;
@@ -19,16 +20,25 @@
 
         const b = bridge();
 
-        if (!b) {
+        if (!b || typeof b.postMessage !== "function") {
+
             document.getElementById("fnSettingsMessage").textContent =
                 "Update the Android app to manage permissions.";
+
             return;
         }
 
-        b.postMessage(JSON.stringify({
-            action,
-            key
-        }));
+        try {
+
+            b.postMessage(JSON.stringify({
+                action,
+                key
+            }));
+
+        } catch (error) {
+
+            console.error("[FoodnatiSettings]", error);
+        }
     }
 
     function render() {
@@ -67,6 +77,7 @@
     }
 
     function refresh() {
+
         send("status", "");
     }
 
@@ -107,6 +118,7 @@
             background: #fff;
             color: #17243b;
             font: 14px Poppins, Arial, sans-serif;
+            overflow-y: auto;
         }
 
         #${id}[hidden] {
@@ -121,6 +133,7 @@
                      18px 12px;
             min-height: 62px;
             border-bottom: 1px solid #e9edf2;
+            flex-shrink: 0;
         }
 
         #${id} h2 {
@@ -144,6 +157,7 @@
             gap: 14px;
             padding: 20px 18px;
             border-bottom: 1px solid #eef0f3;
+            flex-shrink: 0;
         }
 
         #${id} .fn-setting-row > i {
@@ -174,6 +188,7 @@
             display: flex;
             align-items: center;
             transition: background .15s;
+            box-sizing: border-box;
         }
 
         #${id} [role="switch"]::after {
@@ -282,17 +297,17 @@
 
             `).join("")}
 
-            <!-- NOTIFICATION SOUND -->
+            <!-- TEST NOTIFICATION SOUND -->
 
             <div class="fn-setting-row">
 
-                <i class="fa-solid fa-volume-high"></i>
+                <i class="fa-solid fa-music"></i>
 
                 <div class="fn-setting-text">
 
-                    Notification Sound
+                    Test Notification Sound
 
-                    <small>Test order alert sound</small>
+                    <small>Preview order alert sound</small>
 
                 </div>
 
@@ -326,6 +341,8 @@
 
             });
 
+        /* PERMISSION SWITCHES */
+
         page.addEventListener("click", e => {
 
             const b = e.target.closest("[data-permission]");
@@ -340,9 +357,12 @@
             );
         });
 
+        /* OPEN SETTINGS */
+
         document.addEventListener("click", e => {
 
             if (e.target.closest("#fnSettingsMenu")) {
+
                 open();
             }
         });
@@ -364,6 +384,8 @@
             }
         });
 
+        /* NATIVE SETTINGS RESPONSE */
+
         if (bridge()) {
 
             bridge().onmessage = e => {
@@ -381,6 +403,8 @@
             e => receive(e.detail)
         );
 
+        /* REFRESH AFTER SYSTEM SETTINGS */
+
         window.addEventListener("focus", () => {
 
             if (!page.hidden) refresh();
@@ -389,9 +413,12 @@
         document.addEventListener("visibilitychange", () => {
 
             if (!document.hidden && !page.hidden) {
+
                 refresh();
             }
         });
+
+        /* ANDROID BACK BUTTON */
 
         window.foodnatiCloseSettings = () => {
 
