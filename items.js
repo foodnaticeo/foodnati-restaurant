@@ -65,7 +65,7 @@
       #fnItemsPage .fn-item-description{font-size:11px;color:#777;line-height:1.5;margin-top:8px}
       #fnItemsPage .fn-item-price-line{display:flex;align-items:end;gap:10px;margin-top:13px;flex-wrap:wrap}
       #fnItemsPage .fn-item-price-field{display:flex;flex-direction:column;gap:4px;font-size:11px;color:#666;flex:1;min-width:130px}
-      #fnItemsPage .fn-item-price-input{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #d7ded9;border-radius:9px;font:600 14px Poppins,Arial,sans-serif;color:#222;background:#fff}
+      #fnItemsPage .fn-item-price-input{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #d7ded9;border-radius:9px;font-family:Poppins,Arial,sans-serif!important;font-size:14px;font-weight:600!important;font-variant-numeric:normal;color:#222;background:#fff}
       #fnItemsPage .fn-item-save{background:#16814e;color:white;border:0;border-radius:9px;padding:11px 15px;font:600 12px Poppins,Arial,sans-serif;cursor:pointer}
       #fnItemsPage .fn-item-save:disabled{opacity:.75;cursor:wait}
       #fnItemsPage .fn-item-save{min-width:102px;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
@@ -80,7 +80,7 @@
       #fnItemsPage .fn-item-switch:disabled{opacity:.55;cursor:wait}
       #fnItemsPage .fn-item-message{text-align:center;padding:28px 12px;color:#888;font-size:13px}
       #fnItemsPage .fn-category-bar{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;scrollbar-width:none;background:#fff}
-      #fnItemsPage .fn-category-bar button{white-space:nowrap;border:1px solid #ddd;border-radius:20px;background:#fff;padding:8px 12px;font:500 12px Poppins,Arial,sans-serif}
+      #fnItemsPage .fn-category-bar button{white-space:nowrap;border:1px solid #ddd;border-radius:20px;background:#fff;padding:8px 12px;font:600 12px Poppins,Arial,sans-serif}
       #fnItemsPage .fn-category-bar button.is-active{background:#16814e;color:#fff;border-color:#16814e}
       #fnItemsPage .fn-category-heading{font-size:15px;font-weight:600;margin:18px 0 12px;color:#252525}
       #fnItemsPage .fn-load-wrap{display:flex;justify-content:center;padding:22px}
@@ -213,7 +213,7 @@
     const groups = new Map();
     for (const row of visible) { const name = categoryOf(row.p); const key = name.toLowerCase(); if (!groups.has(key)) groups.set(key,{name,rows:[]}); groups.get(key).rows.push(row); }
     if (!groups.has(activeCategory)) activeCategory = '';
-    if (bar) { bar.replaceChildren(); for (const [key,name] of [['','All'], ...Array.from(groups, ([k,g])=>[k,g.name])]) { if(!groups.size) break; const b=document.createElement('button'); b.type='button'; b.textContent=name; b.classList.toggle('is-active',key===activeCategory); b.setAttribute('aria-pressed',String(key===activeCategory)); b.onclick=()=>{if(saving)return;activeCategory=key;renderProducts();}; bar.append(b); } }
+    if (bar) { bar.replaceChildren(); for (const [key,name] of [['','All'], ...Array.from(groups, ([k,g])=>[k,g.name])]) { if(!groups.size) break; const b=document.createElement('button'); b.type='button'; b.textContent=name+' ('+(key ? groups.get(key).rows.length : visible.length)+')'; b.classList.toggle('is-active',key===activeCategory); b.setAttribute('aria-pressed',String(key===activeCategory)); b.onclick=()=>{if(saving)return;activeCategory=key;renderProducts();}; bar.append(b); } }
     if (!visible.length) {
       let msg;
       if (itemsLoadState === "waiting") msg = "Waiting for restaurant login...";
