@@ -97,4 +97,87 @@
   window.loadRestaurantProfile = function () {
     if (currentMobile) return loadRestaurantProfile(currentMobile);
   };
+    // ==========================================
+  // FOODNATI RESTAURANT LOGOUT
+  // ==========================================
+
+  let logoutInProgress = false;
+
+  async function logoutRestaurant() {
+    if (logoutInProgress) return;
+
+    logoutInProgress = true;
+
+    const logoutBtn =
+      document.getElementById("fnProfileLogout");
+
+    if (logoutBtn) {
+      logoutBtn.style.pointerEvents = "none";
+      logoutBtn.innerHTML = `
+        <i class="fa-solid fa-spinner fa-spin"></i>
+      `;
+    }
+
+    // Cancel pending profile requests
+    requestVersion++;
+    currentMobile = "";
+
+    // Clear restaurant session
+    try {
+      localStorage.removeItem("foodnati_partner_session");
+      localStorage.removeItem("foodnati_mobile");
+    } catch (error) {
+      console.warn(error);
+    }
+
+    // Firebase logout
+    try {
+      if (window.firebase?.apps?.length) {
+        await window.firebase.auth().signOut();
+      }
+    } catch (error) {
+      console.warn("Firebase logout:", error);
+    }
+
+    // Native floating bubble logout
+    try {
+      window.FoodnatiNativeBubble?.logout?.();
+    } catch (error) {
+      console.warn("Native logout:", error);
+    }
+
+    // Clear all website session data
+    try {
+      localStorage.clear();
+      sessionStorage.clear();
+    } catch (error) {
+      console.warn("Storage clear:", error);
+    }
+
+    // Return to first screen
+    window.location.replace(
+      window.location.origin + "/"
+    );
+  }
+
+  // Logout click
+  document.addEventListener("click", function (event) {
+    const button = event.target.closest("#fnProfileLogout");
+
+    if (!button) return;
+
+    event.preventDefault();
+    logoutRestaurant();
+  });
+
+  // Keyboard accessibility
+  document.addEventListener("keydown", function (event) {
+    if (
+      event.target.id === "fnProfileLogout" &&
+      (event.key === "Enter" || event.key === " ")
+    ) {
+      event.preventDefault();
+      logoutRestaurant();
+    }
+  });
 })();
