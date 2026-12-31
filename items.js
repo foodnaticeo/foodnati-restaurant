@@ -65,6 +65,7 @@
       #fnItemsPage .fn-item-description{font-size:11px;color:#777;line-height:1.5;margin-top:8px}
       #fnItemsPage .fn-item-price-line{display:flex;align-items:end;gap:10px;margin-top:13px;flex-wrap:wrap}
       #fnItemsPage .fn-item-price-field{display:flex;flex-direction:column;gap:4px;font-size:11px;color:#666;flex:1;min-width:130px}
+      #fnItemsPage .fn-price-symbol{font-family:Arial,"Noto Sans",sans-serif!important;font-weight:600!important;font-size:12px;line-height:1}
       #fnItemsPage .fn-item-price-input{width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #d7ded9;border-radius:9px;font-family:Poppins,Arial,sans-serif!important;font-size:14px;font-weight:600!important;font-variant-numeric:normal;color:#222;background:#fff}
       #fnItemsPage .fn-item-save{background:#16814e;color:white;border:0;border-radius:9px;padding:11px 15px;font:600 12px Poppins,Arial,sans-serif;cursor:pointer}
       #fnItemsPage .fn-item-save:disabled{opacity:.75;cursor:wait}
@@ -234,7 +235,7 @@
           <div class="fn-item-stock"><span>${stockOn(p) ? "ON" : "OFF"}</span><button type="button" class="fn-item-switch" role="switch" aria-label="Toggle ${esc(name)} stock" aria-checked="${stockOn(p)}" data-stock-index="${index}" ${saving ? "disabled" : ""}></button></div>
         </div>
         ${p.description ? `<div class="fn-item-description">${esc(p.description)}</div>` : ""}
-        <div class="fn-item-price-line"><label class="fn-item-price-field">Restaurant Price (₹)<input class="fn-item-price-input" type="number" min="0" step="0.01" inputmode="decimal" data-price-index="${index}" value="${esc(price)}" ${saving ? "disabled" : ""}></label><button type="button" class="fn-item-save" data-save-index="${index}" ${saving ? "disabled" : ""}>Save Price</button></div>
+        <div class="fn-item-price-line"><label class="fn-item-price-field"><span>Restaurant Price (<span class="fn-price-symbol">₹</span>)</span><input class="fn-item-price-input" type="number" min="0" step="0.01" inputmode="decimal" data-price-index="${index}" value="${esc(price)}" ${saving ? "disabled" : ""}></label><button type="button" class="fn-item-save" data-save-index="${index}" ${saving ? "disabled" : ""}>Save Price</button></div>
       </article>`;
     };
     const pending = [...groups].filter(([key])=>!activeCategory || key===activeCategory).flatMap(([key,g])=>g.rows.map(row=>({key,g,row})));
