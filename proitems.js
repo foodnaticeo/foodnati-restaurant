@@ -3,7 +3,7 @@
   "use strict";
 
   /* ============================================
-     FOODNATI PROFILE ITEMS - V6
+     FOODNATI PROFILE ITEMS - V7
      Independent from main items.js
   ============================================ */
 
@@ -20,6 +20,12 @@
   let saving = false;
   let loadVersion = 0;
   let searchText = "";
+  let activeCategory = "";
+  let observer = null;
+  const PAGE_SIZE = 12;
+  function categoryOf(product) {
+    return String(getProductInfo(product).category || product.category || "Other Items").trim() || "Other Items";
+  }
 
   /* ============================================
      HELPERS
@@ -174,6 +180,7 @@
         </div>
       </div>
 
+      <div class="fn-proitems-categories" id="fnProItemsCategories"></div>
       <!-- SCROLLABLE CONTENT -->
       <div class="fn-proitems-scroll">
 
@@ -380,6 +387,12 @@
           calc(30px + env(safe-area-inset-bottom, 0px));
       }
 
+      #fnProItemsCategories {display:flex; flex-shrink:0; gap:8px; overflow-x:auto; padding:10px 14px; background:white; scrollbar-width:none;}
+      #fnProItemsCategories button {flex-shrink:0; border:1px solid #dfe5ec; border-radius:20px; padding:8px 13px; background:white; color:#17243b; font:600 12px Poppins,sans-serif;}
+      #fnProItemsCategories button.active {background:#17243b;color:white;border-color:#17243b;}
+      .fn-proitems-category-title {font:600 14px Poppins,sans-serif;margin:18px 0 12px;}
+      .fn-proitems-next {display:flex;justify-content:center;padding:16px;}
+      .fn-proitems-next .fn-proitems-spinner {width:24px;height:24px;}
       /* COUNTS */
       .fn-proitems-stats {
         margin-bottom: 18px;
@@ -680,7 +693,7 @@
         border: 3px solid #e5eaf0;
         border-top-color: #17243b;
         border-radius: 50%;
-        animation: fnProItemsSpin .75s linear infinite;
+        animation: fnProItemsSpin .25s linear infinite;
       }
 
       @keyframes fnProItemsSpin {
@@ -735,6 +748,7 @@
     searchText = "";
     clear.hidden = true;
 
+    activeCategory = "";
     loadProducts();
   }
 
@@ -800,11 +814,24 @@
   ============================================ */
 
   function renderProducts() {
+    if (observer) observer.disconnect();
     updateCounts();
-
+    const bar = document.getElementById("fnProItemsCategories");
+    const counts = new Map();
+    products.forEach(p => {const c=categoryOf(p); counts.set(c,(counts.get(c)||0)+1);});
+    bar.replaceChildren();
+    for (const [name,count] of [["",products.length],...counts]) {
+      const b=document.createElement("button"); b.type="button";
+      b.textContent=(name || "All")+" ("+count+")";
+      b.classList.toggle("active",name===activeCategory);
+      b.setAttribute("aria-pressed",String(name===activeCategory));
+      b.onclick=()=>{if(saving||loading)return;activeCategory=name;renderProducts();};
+      bar.appendChild(b);
+    }
     const filtered = products
       .map((product, index) => ({ product, index }))
       .filter(({ product }) => {
+        if (activeCategory && categoryOf(product)!==activeCategory) return false;
         if (!searchText) return true;
 
         const name = getProductName(product).toLowerCase();
@@ -825,7 +852,7 @@
       return;
     }
 
-    list.innerHTML = filtered.map(({ product, index }) => {
+    const cardHTML = ({ product, index }) => {
       const info = getProductInfo(product);
       const name = getProductName(product);
       const quantity = info.quantity ?? product.quantity;
@@ -941,7 +968,32 @@
 
         </article>
       `;
-    }).join("");
+    };
+    const groups=new Map();
+    filtered.forEach(row=>{const c=categoryOf(row.product);if(!groups.has(c))groups.set(c,[]);groups.get(c).push(row);});
+    const pending=[...groups.values()].flat();
+    list.replaceChildren();
+    const sentinel=document.createElement("div"); sentinel.className="fn-proitems-next";
+    list.appendChild(sentinel);
+    let cursor=0,lastCategory=null,busy=false;
+    const append=()=>{
+      if(busy||!sentinel.isConnected||cursor>=pending.length)return;
+      busy=true;
+      sentinel.innerHTML='<div class="fn-proitems-spinner"></div>';
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{
+        if(!sentinel.isConnected)return;
+        for(const row of pending.slice(cursor,cursor+PAGE_SIZE)){
+          const c=categoryOf(row.product);
+          if(c!==lastCategory){const h=document.createElement("h3");h.className="fn-proitems-category-title";h.textContent=c+" ("+groups.get(c).length+")";sentinel.before(h);lastCategory=c;}
+          sentinel.insertAdjacentHTML("beforebegin",cardHTML(row));
+        }
+        cursor+=PAGE_SIZE;busy=false;sentinel.replaceChildren();
+        if(cursor>=pending.length){observer?.disconnect();sentinel.remove();}
+        else if(sentinel.getBoundingClientRect().top<page.querySelector(".fn-proitems-scroll").getBoundingClientRect().bottom+120)append();
+      }));
+    };
+    observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting))append();},{root:page.querySelector(".fn-proitems-scroll"),rootMargin:"120px"});
+    observer.observe(sentinel);append();
   }
 
   /* ============================================
@@ -953,6 +1005,8 @@
     const mobile = getMobile();
 
     loading = true;
+    observer?.disconnect();
+    document.getElementById("fnProItemsCategories").replaceChildren();
 
     document.getElementById("fnProItemsTotal")
       .textContent = "—";
@@ -966,7 +1020,7 @@
     list.innerHTML = `
       <div class="fn-proitems-loading">
         <div class="fn-proitems-spinner"></div>
-        <span>Loading items...</span>
+
       </div>
     `;
 
@@ -1006,12 +1060,12 @@
 
       const loadedCatalog = new Map();
 
-      if (ids.length) {
+      for (let offset=0;offset<ids.length;offset+=100) {
         const { data: rows, error: catalogError } =
           await db
             .from(CATALOG_TABLE)
-            .select("id,product_name,quantity,veg_or_nonveg")
-            .in("id", ids);
+            .select("id,product_name,quantity,veg_or_nonveg,category")
+            .in("id", ids.slice(offset,offset+100));
 
         if (catalogError) throw catalogError;
 
@@ -1332,7 +1386,7 @@
     createStyles();
     createPage();
 
-    console.log("Foodnati Profile Items v6 initialized");
+    console.log("Foodnati Profile Items v7 initialized");
   }
 
   if (document.readyState === "loading") {
