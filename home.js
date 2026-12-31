@@ -124,11 +124,15 @@
   }
 
   function message(value) {
-    if (value === "Loading orders...") {
+    if (value === "Loading orders..." || value === "No orders found") {
+      const empty = value === "No orders found";
       // Loader only inside the order cards area, below the filter bar.
       container.innerHTML = `
-        <div class="fn-order-loading-wrap" role="status" aria-label="Loading orders">
-          <span class="fn-order-custom-loader" aria-hidden="true"></span>
+        <div class="fn-order-loading-wrap ${empty ? "fn-order-message fn-order-searching-empty" : ""}" role="status" aria-label="Searching for orders">
+          <div class="fn-order-search-art">
+            <img src="https://restaurant.foodnati.com/bag.png" alt="" class="fn-order-search-bag" onerror="this.style.visibility='hidden'">
+            <span class="fn-order-custom-loader" aria-hidden="true"></span>
+          </div>
         </div>
       `;
       return;
@@ -683,6 +687,11 @@
     @keyframes fnOrderCustomAnimloader{0%{transform:translate(calc(-10 * var(--size)),calc(-10 * var(--size)))}25%{transform:translate(calc(-10 * var(--size)),calc(10 * var(--size)))}50%{transform:translate(calc(10 * var(--size)),calc(10 * var(--size)))}75%{transform:translate(calc(10 * var(--size)),calc(-10 * var(--size)))}100%{transform:translate(calc(-10 * var(--size)),calc(-10 * var(--size)))}}
     /* The supplied loader uses white; a subtle grey disc makes it visible on the light grey order background. */
     .fn-order-loading-wrap .fn-order-custom-loader{background:#84908b;border-color:#fff;box-shadow:0 0 0 7px #84908b;border-radius:50%;}
+    .fn-order-search-art{position:relative;width:150px;height:150px;display:grid;place-items:center;}
+    .fn-order-search-bag{width:140px;height:140px;object-fit:contain;display:block;}
+    .fn-order-search-art .fn-order-custom-loader{position:absolute;left:55%;top:43%;margin:0;--size:.72px;z-index:1;}
+    #fnHomeOrdersContent .fn-order-searching-empty{background:transparent;border:0;}
+    @media(prefers-reduced-motion:reduce){.fn-order-search-art .fn-order-custom-loader{animation:none;}}
     /* Seamless edge-to-edge grey backdrop, not a rounded inner box */
     #fnHomeOrdersContent{background:#f3f4f6!important;padding:12px!important;border-radius:0!important;min-height:160px;box-sizing:border-box;margin-left:-12px!important;margin-right:-12px!important;width:calc(100% + 24px)!important;box-shadow:none!important}
     #fnHomeOrdersContent .fn-order-card{background:#fff!important;border-radius:12px;}
@@ -848,7 +857,7 @@
 
     // Data is ready: remove the loading animation before showing cards.
     const loader = container.querySelector(".fn-order-loading-wrap");
-    if (loader) loader.remove();
+    if (loader && (!loader.classList.contains("fn-order-searching-empty") || orders.length)) loader.remove();
 
     let list = container.querySelector(
       ".fn-orders-list"
@@ -856,7 +865,7 @@
 
     if (!orders.length && !list) {
       const existingMessage = container.querySelector(".fn-order-message");
-      if (!existingMessage || existingMessage.textContent.trim() !== "No orders found") {
+      if (!existingMessage || !existingMessage.classList.contains("fn-order-searching-empty")) {
         message("No orders found");
       }
       return;
