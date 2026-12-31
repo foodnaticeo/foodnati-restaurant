@@ -686,9 +686,9 @@
     .fn-order-search-bag{width:140px;height:140px;object-fit:contain;display:block;filter:blur(1px);}
     .fn-order-search-art .fn-order-custom-loader{position:absolute;left:50%;top:50%;width:38px;height:38px;margin:-19px 0 0 -19px;border:3px solid #64736d;border-radius:50%;background:rgba(255,255,255,.20);box-sizing:border-box;z-index:1;animation:fnOrderOrbit 3s linear infinite;}
     .fn-order-custom-loader::after{content:'';position:absolute;width:4px;height:17px;background:#64736d;border-radius:3px;right:-8px;bottom:-10px;transform:rotate(-45deg);}
-    @keyframes fnOrderOrbit{from{transform:rotate(0deg) translateY(-76px) rotate(0deg)}to{transform:rotate(360deg) translateY(-76px) rotate(-360deg)}}
+    @keyframes fnOrderOrbit{from{transform:rotate(0deg) translateY(-49px) rotate(0deg)}to{transform:rotate(360deg) translateY(-49px) rotate(-360deg)}}
     #fnHomeOrdersContent .fn-order-searching-empty{background:transparent;border:0;}
-    @media(prefers-reduced-motion:reduce){.fn-order-search-art .fn-order-custom-loader{animation:none;transform:translateY(-76px);}}
+    @media(prefers-reduced-motion:reduce){.fn-order-search-art .fn-order-custom-loader{animation:none;transform:translateY(-49px);}}
     /* Seamless edge-to-edge grey backdrop, not a rounded inner box */
     #fnHomeOrdersContent{background:#f3f4f6!important;padding:12px!important;border-radius:0!important;min-height:160px;box-sizing:border-box;margin-left:-12px!important;margin-right:-12px!important;width:calc(100% + 24px)!important;box-shadow:none!important}
     #fnHomeOrdersContent .fn-order-card{background:#fff!important;border-radius:12px;}
