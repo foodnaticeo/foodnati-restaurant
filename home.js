@@ -842,6 +842,7 @@
   function renderOrders() {
     if (restaurantId === null) return;
 
+    if (window.foodnatiBubbleSync) window.foodnatiBubbleSync(restaurantId, allOrders.filter(o => status(o) === "pending" && !isCancelled(o)).map(o => String(o.order_id)));
     updateOrderCounts();
     const orders = filteredOrders();
 
