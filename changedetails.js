@@ -448,6 +448,18 @@
       }
       .fn-map-search-msg:not(:empty) { display: block; }
       #fnChangeMapPage .fn-map-hint { top: 80px; }
+      .fn-map-pin-center{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none;z-index:3}
+      .fn-map-pin-center i{position:absolute;bottom:0;left:0;transform:translateX(-50%);font-size:46px;color:#e91e63;filter:drop-shadow(0 3px 3px #0003)}
+      .fn-map-wave{position:absolute;width:76px;height:76px;left:-38px;top:-38px;border:2px solid #e91e63;border-radius:50%;animation:fnMapWave 2s infinite ease-out;background:#e91e6310}
+      .fn-map-wave:nth-child(2){animation-delay:-1s}
+      @keyframes fnMapWave{0%{transform:scale(.15);opacity:.8}100%{transform:scale(1);opacity:0}}
+      .fn-map-footer{border-radius:20px 20px 0 0;box-shadow:0 -4px 20px #0001;z-index:6}
+      .fn-map-location-row{display:flex;align-items:flex-start;gap:12px}.fn-map-location-row>i{background:#fff0f5;color:#e91e63;padding:10px;border-radius:9px;font-size:19px}.fn-map-location-row>div{flex:1;min-width:0}
+      .fn-map-selected-label{font-weight:600;color:#333}.fn-map-selected-address.is-loading{font-size:0}.fn-map-selected-address.is-loading:before,.fn-map-selected-address.is-loading:after{content:'';display:block;height:10px;margin:5px 0;border-radius:4px;background:linear-gradient(90deg,#eee 25%,#fafafa 50%,#eee 75%);background-size:200% 100%;animation:fnMapShimmer 1.2s linear infinite}.fn-map-selected-address.is-loading:after{width:70%}@keyframes fnMapShimmer{to{background-position:-200% 0}}
+      .fn-map-zoom-hint{display:flex;align-items:center;gap:10px;padding:6px 10px;background:#fcebed;color:#df4667;border-radius:10px;font:500 11px Poppins,sans-serif}.fn-map-zoom-hint span{flex:1}.fn-map-mini{position:relative;width:42px;height:42px;border-radius:50%;overflow:hidden;flex:none;border:1px solid #ddd}.fn-map-mini svg{width:100%;height:100%;animation:fnMiniZoom 2s ease-in-out infinite alternate}.fn-map-mini i{position:absolute;left:50%;top:50%;transform:translate(-50%,-65%);color:#e91e63;font-size:17px}@keyframes fnMiniZoom{to{transform:scale(1.8)}}
+      .fn-map-zoom-hint[hidden],.fn-map-confirm[hidden]{display:none!important}
+      @media(prefers-reduced-motion:reduce){.fn-map-wave,.fn-map-mini svg,.fn-map-selected-address.is-loading:before,.fn-map-selected-address.is-loading:after{animation:none}}
+
     `;
 
     document.head.appendChild(style);
@@ -527,11 +539,11 @@
           <button class="fn-map-search-btn" type="submit" id="fnMapSearchButton">Search</button>
         </form>
         <div class="fn-map-search-msg" id="fnMapSearchMessage" role="status"></div>
-        <div class="fn-map-hint">Drag the pin to your exact business location</div>
+        <div class="fn-map-pin-center" aria-hidden="true"><span class="fn-map-wave"></span><span class="fn-map-wave"></span><i class="fa-solid fa-location-dot"></i></div>
       </div>
       <div class="fn-map-footer">
-        <div class="fn-map-selected-label">Selected Restaurant Location</div>
-        <div class="fn-map-selected-address" id="fnMapSelectedAddress">Loading map...</div>
+        <div class="fn-map-location-row"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><div><div class="fn-map-selected-label">Delivery Location</div><div class="fn-map-selected-address" id="fnMapSelectedAddress">Loading map...</div></div></div>
+        <div class="fn-map-zoom-hint" id="fnMapZoomHint"><span>Zoom in to place the pin at exact delivery location</span><div class="fn-map-mini" aria-hidden="true"><svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#eae7dc"/><path d="M48 0H60V60H48Z" fill="#abd6ed"/><path d="M4 4H16V18H4ZM28 39H40V54H28Z" fill="#b9dba8"/><path d="M20 0V60M0 21H60M0 42H48M39 0V35" stroke="white" stroke-width="3"/></svg><i class="fa-solid fa-location-dot"></i></div></div>
         <button type="button" class="fn-map-confirm" id="fnMapConfirmAddress">Confirm Address</button>
         <div class="fn-map-error" id="fnMapError" role="status"></div>
       </div>`;
@@ -555,6 +567,16 @@
     const mapSearchButton = document.getElementById("fnMapSearchButton");
     const mapSearchMessage = document.getElementById("fnMapSearchMessage");
     let mapSearchVersion = 0;
+    let mapSettled = false;
+    const zoomHint = document.getElementById("fnMapZoomHint");
+    function updateMapConfirm() {
+      const closeEnough = !!map && map.getZoom() >= 19;
+      zoomHint.hidden = closeEnough;
+      mapConfirm.hidden = !closeEnough;
+      mapConfirm.disabled = !closeEnough || !mapSettled || !selectedAddress || mapSaving;
+    }
+    function addressLoading(on) { mapAddress.classList.toggle("is-loading", on); }
+
 
     function getSupabase() {
       return window.foodnatiSupabase || null;
@@ -1031,6 +1053,8 @@
       selectedAddress = "";
       mapError.textContent = "";
       mapAddress.textContent = "Finding address...";
+      addressLoading(true);
+      updateMapConfirm();
       if (marker) marker.setPosition(selectedPosition);
       const version = ++geocodeVersion;
       geocoder.geocode({ location: selectedPosition }, (results, status) => {
@@ -1039,24 +1063,12 @@
           ? results[0].formatted_address
           : `${pos.lat.toFixed(6)}, ${pos.lng.toFixed(6)}`;
         mapAddress.textContent = selectedAddress;
+        addressLoading(false);
+        updateMapConfirm();
       });
-      mapConfirm.disabled = false;
     }
 
-    function makeMarker(pos) {
-      if (!marker) {
-        marker = new google.maps.Marker({
-          map, position: pos, draggable: true,
-          title: "Restaurant location"
-        });
-        marker.addListener("dragend", e => {
-          selectPosition({ lat: e.latLng.lat(), lng: e.latLng.lng() });
-        });
-      } else {
-        marker.setMap(map);
-        marker.setPosition(pos);
-      }
-    }
+    function makeMarker(pos) { if (map) map.panTo(pos); }
 
     /* Search by place, street, landmark or address using existing Google Geocoder.
        No extra Google Maps API script or Places library is required. */
@@ -1093,12 +1105,6 @@
         if (result.geometry.viewport) map.fitBounds(result.geometry.viewport);
         else map.setZoom(17);
         makeMarker(pos);
-        selectPosition(pos);
-        // Keep the searched address visible while reverse geocoding resolves.
-        if (result.formatted_address) {
-          selectedAddress = result.formatted_address;
-          mapAddress.textContent = selectedAddress;
-        }
       });
     }
 
@@ -1114,6 +1120,9 @@
       mapSearchInput.value = "";
       mapSearchMessage.textContent = "";
       mapAddress.textContent = "Loading map...";
+      mapSettled = false;
+      addressLoading(true);
+      updateMapConfirm();
       mapError.textContent = "";
       mapConfirm.disabled = true;
       try {
@@ -1129,16 +1138,26 @@
             center: pos || { lat: 20.5937, lng: 78.9629 },
             zoom: pos ? 17 : 5,
             mapTypeControl: false, streetViewControl: false,
-            fullscreenControl: false, clickableIcons: false,
+            fullscreenControl: false, clickableIcons: false, zoomControl: true,
             gestureHandling: "greedy"
           });
           geocoder = new google.maps.Geocoder();
-          map.addListener("click", e => {
-            if (!e.latLng) return;
-            const clicked = { lat: e.latLng.lat(), lng: e.latLng.lng() };
-            makeMarker(clicked);
-            selectPosition(clicked);
+          map.addListener("bounds_changed", () => {
+            if (!mapPage.classList.contains("fn-map-active") || mapSaving) return;
+            mapSettled = false;
+            ++geocodeVersion;
+            selectedAddress = "";
+            addressLoading(true);
+            updateMapConfirm();
           });
+          map.addListener("idle", () => {
+            if (!mapPage.classList.contains("fn-map-active") || mapSaving) return;
+            const center = map.getCenter();
+            if (!center) return;
+            mapSettled = true;
+            selectPosition({lat:center.lat(),lng:center.lng()});
+          });
+          map.addListener("click", e => { if (!mapSaving && e.latLng) map.panTo(e.latLng); });
         }
         map.setCenter(pos || { lat: 20.5937, lng: 78.9629 });
         map.setZoom(pos ? 17 : 5);
@@ -1160,6 +1179,7 @@
       } catch (err) {
         if (version !== mapOpeningVersion) return;
         console.error("Map loading error:", err);
+        addressLoading(false);
         mapAddress.textContent = "Unable to load Google Maps.";
         mapError.textContent = "Check your internet connection and Maps API configuration.";
       }
@@ -1177,7 +1197,7 @@
     }
 
     async function confirmMapLocation() {
-      if (mapSaving || !selectedPosition || !restaurant || !restaurantMobile) return;
+      if (mapSaving || !mapSettled || !map || map.getZoom() < 19 || !selectedAddress || !selectedPosition || !restaurant || !restaurantMobile) return;
       const supabase = getSupabase();
       if (!supabase) {
         mapError.textContent = "Supabase connection unavailable.";
@@ -1212,7 +1232,7 @@
         mapError.textContent = "Unable to save location. Please try again.";
       } finally {
         mapSaving = false;
-        mapConfirm.disabled = false;
+        updateMapConfirm();
         mapConfirm.textContent = "Confirm Address";
       }
     }
