@@ -4,6 +4,7 @@
     let mobile = "";
 
     function cleanMobile(value) {
+
         const number = String(value || "")
             .replace(/\D/g, "")
             .slice(-10);
@@ -18,11 +19,16 @@
         const bridge = window.FoodnatiNativeBubble;
 
         if (!bridge || typeof bridge.postMessage !== "function") {
-            console.warn("[FoodnatiBubble] Native bridge unavailable");
+
+            console.warn(
+                "[FoodnatiBubble] Native bridge unavailable"
+            );
+
             return false;
         }
 
         try {
+
             bridge.postMessage(JSON.stringify(data));
 
             console.log(
@@ -33,18 +39,32 @@
             return true;
 
         } catch (error) {
-            console.error("[FoodnatiBubble]", error);
+
+            console.error(
+                "[FoodnatiBubble] Bridge error:",
+                error
+            );
+
             return false;
         }
     }
 
-    /* LOGIN */
+    /* =====================================
+       LOGIN
+    ===================================== */
 
     function login(value) {
 
         const number = cleanMobile(value);
 
-        if (!number) return false;
+        if (!number) {
+
+            console.warn(
+                "[FoodnatiBubble] Invalid mobile"
+            );
+
+            return false;
+        }
 
         mobile = number;
 
@@ -54,24 +74,31 @@
         });
     }
 
-    /* TOKEN SYNC */
+    /* =====================================
+       TOKEN SYNC
+    ===================================== */
 
-    const originalStart = window.foodnatiStartTokenSync;
+    const originalStart =
+        window.foodnatiStartTokenSync;
 
     window.foodnatiStartTokenSync = function (user) {
 
         login(
             user?.phoneNumber ||
             user?.mobile_number ||
-            user?.mobile
+            user?.mobile ||
+            localStorage.getItem("foodnati_mobile")
         );
 
         return originalStart?.apply(this, arguments);
     };
 
-    /* LOGOUT */
+    /* =====================================
+       LOGOUT
+    ===================================== */
 
-    const originalStop = window.foodnatiStopTokenSync;
+    const originalStop =
+        window.foodnatiStopTokenSync;
 
     window.foodnatiStopTokenSync = function () {
 
@@ -84,7 +111,9 @@
         return originalStop?.apply(this, arguments);
     };
 
-    /* LIVE ORDER SYNC */
+    /* =====================================
+       LIVE ORDER SYNC
+    ===================================== */
 
     window.foodnatiBubbleSync = function (
         restaurantId,
@@ -102,11 +131,14 @@
         );
 
         if (!currentMobile) {
-            console.warn("[FoodnatiBubble] Mobile unavailable");
+
+            console.warn(
+                "[FoodnatiBubble] Mobile unavailable"
+            );
+
             return;
         }
 
-        // Restore native state during authenticated order sync.
         if (!login(currentMobile)) return;
 
         const orderIds = Array.isArray(ids)
@@ -118,15 +150,30 @@
             )]
             : [];
 
+        console.log(
+            "[FoodnatiBubble] Restaurant:",
+            rid
+        );
+
+        console.log(
+            "[FoodnatiBubble] Pending orders:",
+            orderIds.length
+        );
+
         send({
             action: "sync",
             mobile: mobile,
             restaurantId: rid,
             ids: orderIds
         });
-
     };
 
-    console.log("[FoodnatiBubble] Bridge initialized");
+    /* =====================================
+       INITIALIZED
+    ===================================== */
+
+    console.log(
+        "[FoodnatiBubble] Bridge initialized"
+    );
 
 })();
