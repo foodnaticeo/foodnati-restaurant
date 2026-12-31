@@ -16,6 +16,12 @@
   let saving = false;
   let productNames = {};
   let productUnits = {};
+  let productCategories = {};
+  let renderVersion = 0;
+  let batchObserver = null;
+  let resumeBatch = null;
+  let activeCategory = "";
+  const PAGE_SIZE = 12;
   let itemsLoadState = "waiting";
   let itemsLoadMessage = "";
 
@@ -73,6 +79,12 @@
       #fnItemsPage .fn-item-switch[aria-checked="true"]:after{transform:translateX(18px)}
       #fnItemsPage .fn-item-switch:disabled{opacity:.55;cursor:wait}
       #fnItemsPage .fn-item-message{text-align:center;padding:28px 12px;color:#888;font-size:13px}
+      #fnItemsPage .fn-category-bar{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;scrollbar-width:none;background:#fff}
+      #fnItemsPage .fn-category-bar button{white-space:nowrap;border:1px solid #ddd;border-radius:20px;background:#fff;padding:8px 12px;font:500 12px Poppins,Arial,sans-serif}
+      #fnItemsPage .fn-category-bar button.is-active{background:#16814e;color:#fff;border-color:#16814e}
+      #fnItemsPage .fn-category-heading{font-size:15px;font-weight:600;margin:18px 0 12px;color:#252525}
+      #fnItemsPage .fn-load-wrap{display:flex;justify-content:center;padding:22px}
+      #fnItemsPage .fn-load-spinner{width:23px;height:23px;box-sizing:border-box;border:3px solid #e6eee9;border-top-color:#16814e;border-bottom-color:#16814e;border-radius:50%;animation:fnSaveSpin .25s linear infinite}
       #fnItemsPage .fn-item-error{font-size:11px;color:#b42318;margin-top:8px}
     `;
     document.head.appendChild(style);
@@ -109,6 +121,10 @@
       content.className = "fn-items-filter-content";
       page.querySelector(".fn-items-filter-bar").insertAdjacentElement("afterend", content);
     }
+    if (!page.querySelector('.fn-category-bar')) {
+      const bar = document.createElement('div'); bar.className = 'fn-category-bar';
+      page.querySelector('#fnItemsProductsContent').before(bar);
+    }
     updateItemsFilter();
     if (currentRestaurantImage) setRestaurantImage(currentRestaurantImage);
   }
@@ -126,7 +142,9 @@
 
   function changeItemsFilter(filter) {
     if (!["items", "out_of_stock"].includes(filter)) return;
+    if (saving) return;
     activeItemsFilter = filter;
+    activeCategory = "";
     updateItemsFilter();
     renderProducts();
     window.dispatchEvent(new CustomEvent("foodnatiItemsFilterChanged", { detail: { filter: activeItemsFilter } }));
@@ -185,7 +203,17 @@
   function renderProducts() {
     const content = document.getElementById("fnItemsProductsContent");
     if (!content) return;
+    batchObserver?.disconnect(); resumeBatch = null;
+    const version = ++renderVersion;
+    const bar = getPage()?.querySelector('.fn-category-bar');
+    const spinner = '<div class="fn-load-wrap" role="status" aria-label="Loading items"><span class="fn-load-spinner"></span></div>';
+    if (itemsLoadState === 'loading') { if(bar) bar.replaceChildren(); content.innerHTML = spinner; return; }
     const visible = products.map((p, index) => ({ p, index })).filter(({ p }) => activeItemsFilter === "items" ? stockOn(p) : !stockOn(p));
+    const categoryOf = p => String(productCategories[String(p.product_id)] || p.category || 'Other Items').trim() || 'Other Items';
+    const groups = new Map();
+    for (const row of visible) { const name = categoryOf(row.p); const key = name.toLowerCase(); if (!groups.has(key)) groups.set(key,{name,rows:[]}); groups.get(key).rows.push(row); }
+    if (!groups.has(activeCategory)) activeCategory = '';
+    if (bar) { bar.replaceChildren(); for (const [key,name] of [['','All'], ...Array.from(groups, ([k,g])=>[k,g.name])]) { if(!groups.size) break; const b=document.createElement('button'); b.type='button'; b.textContent=name; b.classList.toggle('is-active',key===activeCategory); b.setAttribute('aria-pressed',String(key===activeCategory)); b.onclick=()=>{if(saving)return;activeCategory=key;renderProducts();}; bar.append(b); } }
     if (!visible.length) {
       let msg;
       if (itemsLoadState === "waiting") msg = "Waiting for restaurant login...";
@@ -197,7 +225,7 @@
       content.innerHTML = `<div class="fn-item-message">${esc(msg)}</div>`;
       return;
     }
-    content.innerHTML = visible.map(({ p, index }) => {
+    const cardHTML = ({ p, index }) => {
       const name = productNames[String(p.product_id)] || p.product_name || p.name || `Product #${p.product_id ?? index + 1}`;
       const price = Number(p.current_restaurant_price ?? 0);
       return `<article class="fn-item-card" data-product-index="${index}">
@@ -208,32 +236,58 @@
         ${p.description ? `<div class="fn-item-description">${esc(p.description)}</div>` : ""}
         <div class="fn-item-price-line"><label class="fn-item-price-field">Restaurant Price (₹)<input class="fn-item-price-input" type="number" min="0" step="0.01" inputmode="decimal" data-price-index="${index}" value="${esc(price)}" ${saving ? "disabled" : ""}></label><button type="button" class="fn-item-save" data-save-index="${index}" ${saving ? "disabled" : ""}>Save Price</button></div>
       </article>`;
-    }).join("");
+    };
+    const pending = [...groups].filter(([key])=>!activeCategory || key===activeCategory).flatMap(([key,g])=>g.rows.map(row=>({key,g,row})));
+    content.replaceChildren();
+    const sections = new Map(); let cursor=0; let busy=false;
+    function appendBatch() {
+      if (version!==renderVersion || busy || saving || cursor>=pending.length) return;
+      busy=true; sentinel.innerHTML=spinner;
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{
+        if(version!==renderVersion)return;
+        for(const {key,g,row} of pending.slice(cursor,cursor+PAGE_SIZE)) {
+          if(!sections.has(key)){const section=document.createElement('section'); const heading=document.createElement('h3'); heading.className='fn-category-heading'; heading.textContent=g.name+' ('+g.rows.length+')'; section.append(heading); content.insertBefore(section,sentinel);sections.set(key,section);}
+          sections.get(key).insertAdjacentHTML('beforeend',cardHTML(row));
+        }
+        cursor+=PAGE_SIZE;busy=false;sentinel.innerHTML='';
+        if(cursor>=pending.length){observer.disconnect();sentinel.remove();} else if(sentinel.getBoundingClientRect().top < getPage().getBoundingClientRect().bottom+180) appendBatch();
+      }));
+    }
+    const sentinel=document.createElement('div'); content.append(sentinel);
+    const observer=new IntersectionObserver(entries=>{if(version!==renderVersion){observer.disconnect();return;}if(entries.some(e=>e.isIntersecting))appendBatch();},{root:getPage(),rootMargin:'180px'});
+    batchObserver = observer; resumeBatch = appendBatch;
+    observer.observe(sentinel); appendBatch();
   }
 
   async function loadProductNames(rows, id, version) {
     productNames = {};
     productUnits = {};
+    productCategories = {};
     const ids = [...new Set(rows.map(p => p.product_id).filter(v => v != null))];
     if (!ids.length || !id) return;
     try {
       // Optional: names are not stored in the supplied products JSON.
       // A missing product-name column must never prevent the items page from loading.
-      const { data, error } = await getClient().from("foodnati").select("id,product_name,image1,quantity,category,veg_or_nonveg").in("id", ids);
+      const batches = [];
+      for(let i=0;i<ids.length;i+=100) batches.push(ids.slice(i,i+100));
+      const results = await Promise.all(batches.map(batch=>getClient().from("foodnati").select("id,product_name,quantity,category").in("id",batch)));
+      const error = results.find(r=>r.error)?.error;
+      const data = results.flatMap(r=>r.data || []);
       if (error) throw error;
       if (version !== requestVersion) return;
       (data || []).forEach(row => {
         const name = row.product_name || row.food_name || row.name || row.item_name;
+        if (row.category) productCategories[String(row.id)] = row.category;
         if (name) productNames[String(row.id)] = name;
         if (row.quantity != null && String(row.quantity).trim()) productUnits[String(row.id)] = String(row.quantity);
       });
-      renderProducts();
     } catch (error) {
       console.warn("Foodnati: optional product names unavailable", error);
     }
   }
 
   async function fetchRestaurant(mobile) {
+    if (saving) return;
     const client = getClient();
     if (!client) { itemsLoadState = "error"; itemsLoadMessage = "Supabase client not ready"; renderProducts(); return; }
     const version = ++requestVersion;
@@ -265,6 +319,8 @@
       products = parseArray(data.products);
       originalProducts = JSON.parse(JSON.stringify(products));
       productNames = {};
+      await loadProductNames(products, currentRestaurantId, version);
+      if (version !== requestVersion) return;
       itemsLoadState = "loaded";
       if (!Object.prototype.hasOwnProperty.call(data, "products")) {
         itemsLoadState = "error";
@@ -272,7 +328,7 @@
       }
       renderProducts();
       console.info("Foodnati Items:", { restaurantId: currentRestaurantId, productsCount: products.length, hasProductsrow: Object.prototype.hasOwnProperty.call(data, "products"), productsType: typeof data.products });
-      loadProductNames(products, currentRestaurantId, version);
+
     } catch (error) {
       if (version !== requestVersion) return;
       console.error("Foodnati Items fetch failed:", error);
@@ -284,7 +340,7 @@
   }
 
   async function updateProduct(index, patch, isPriceSave = false) {
-    if (saving || (!currentMobile && !currentRestaurantId) || !products[index]) return;
+    if (saving || itemsLoadState !== "loaded" || (!currentMobile && !currentRestaurantId) || !products[index]) return;
     const client = getClient();
     if (!client) return;
     const oldProducts = JSON.parse(JSON.stringify(products));
@@ -335,6 +391,7 @@
       alert("Unable to save item. Please refresh and try again.");
     } finally {
       saving = false;
+      resumeBatch?.();
       if (isPriceSave && card && card.isConnected) {
         // Keep the card and input DOM in place: no blink or focus loss.
         if (saveButton && saveButton.isConnected) {
@@ -357,6 +414,7 @@
     if (id) currentRestaurantId = id;
     if (mobile || id) {
       currentMobile = mobile;
+      activeCategory = "";
       fetchRestaurant(mobile);
     } else if (restaurant.restaurant_image || restaurant.restaurant_image_url) {
       setRestaurantImage(restaurant.restaurant_image || restaurant.restaurant_image_url);
